@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Review {{ tour.title }} — Travelin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/tours.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Write a <span class="gradient-text">Review</span></h1>
+            <p>{{ tour.title }}</p>
+        </div>
+        <form method="post" class="auth-form" id="review-form">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <span class="form-error">{{ field.errors.0 }}</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn-primary btn-full">Submit Review</button>
+        </form>
+        <a href="{% url 'tours:detail' tour.slug %}" class="btn-back">← Back to tour</a>
+    </div>
+</section>
+{% endblock %}

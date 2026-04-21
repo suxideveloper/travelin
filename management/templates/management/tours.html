@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Tours — Travelin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/management.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+    <div class="container">
+        <div class="dash-header">
+            <h1>Manage <span class="gradient-text">Tours</span></h1>
+            <div class="dash-nav">
+                <a href="{% url 'management:dashboard' %}" class="dash-nav-item">Overview</a>
+                <a href="{% url 'management:agencies' %}" class="dash-nav-item">Agencies</a>
+                <a href="{% url 'management:tours' %}" class="dash-nav-item active">Tours</a>
+                <a href="{% url 'management:users' %}" class="dash-nav-item">Users</a>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Tour</th>
+                        <th>Agency</th>
+                        <th>Destination</th>
+                        <th>Price</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tour in tours %}
+                    <tr>
+                        <td><strong>{{ tour.title|truncatewords:5 }}</strong></td>
+                        <td>{{ tour.agency.name }}</td>
+                        <td>{{ tour.destination.name }}</td>
+                        <td>${{ tour.price }}</td>
+                        <td>{{ tour.get_group_type_display }}</td>
+                        <td>
+                            {% if tour.is_active %}
+                            <span class="status-badge status-confirmed">Active</span>
+                            {% else %}
+                            <span class="status-badge status-cancelled">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'management:toggle_tour' tour.pk %}"
+                                class="action-btn {% if tour.is_active %}delete{% else %}confirm{% endif %}">
+                                {% if tour.is_active %}Deactivate{% else %}Activate{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-row">No tours available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

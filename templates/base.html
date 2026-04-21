@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Travelin - Promote local tourism. Discover amazing travel agencies and tour packages.">
+    <title>{% block title %}Travelin{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap">
+
+    <!-- Global Styles -->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}?v=3">
+
+    <!-- Page-specific Styles -->
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="main-navbar">
+        <a href="/" class="navbar-brand">Travelin<span>.</span></a>
+        <ul class="nav-links">
+            <li><a href="/" class="{% block nav_home %}{% endblock %}">Home</a></li>
+            <li><a href="{% url 'tours:list' %}" class="{% block nav_tours %}{% endblock %}">Tours</a></li>
+            <li><a href="{% url 'agency:index' %}" class="{% block nav_agency %}{% endblock %}">Agencies</a></li>
+        </ul>
+        <div class="nav-auth">
+            {% if user.is_authenticated %}
+            <div class="nav-user-menu">
+                <button class="nav-user-btn" onclick="toggleUserMenu()">
+                    <span class="user-avatar-sm">{{ user.username|first|upper }}</span>
+                    {{ user.username }}
+                </button>
+                <div class="user-dropdown" id="user-dropdown">
+                    {% if user.is_agency %}
+                    <a href="{% url 'agency:dashboard' %}">🏢 Agency Dashboard</a>
+                    {% endif %}
+                    {% if user.is_admin_user %}
+                    <a href="{% url 'management:dashboard' %}">⚙️ Management</a>
+                    {% endif %}
+                    <a href="{% url 'accounts:profile' %}">👤 Profile</a>
+                    <a href="{% url 'accounts:logout' %}">🚪 Logout</a>
+                </div>
+            </div>
+            {% else %}
+            <a href="{% url 'accounts:login' %}" class="nav-btn-outline">Log In</a>
+            <a href="{% url 'accounts:register' %}" class="nav-btn">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+            <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Travelin.</h3>
+                <p>Your gateway to extraordinary local travel experiences. Connecting travelers with the best local
+                    agencies.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="/">Home</a>
+                <a href="{% url 'tours:list' %}">Browse Tours</a>
+                <a href="{% url 'agency:index' %}">Travel Agencies</a>
+            </div>
+            <div class="footer-section">
+                <h3>For Agencies</h3>
+                <a href="{% url 'accounts:register_agency' %}">Register Agency</a>
+                <a href="{% url 'accounts:login' %}">Agency Login</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>📍 Tashkent, Uzbekistan</p>
+                <p>📞 +998 90 123 45 67</p>
+                <p>✉️ info@travelin.uz</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Travelin. All rights reserved. | Promoting Local Tourism</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('show');
+        }
+        document.addEventListener('click', function (e) {
+            const menu = document.querySelector('.nav-user-menu');
+            const dropdown = document.getElementById('user-dropdown');
+            if (menu && dropdown && !menu.contains(e.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

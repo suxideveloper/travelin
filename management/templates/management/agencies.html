@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Agencies — Travelin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/management.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+    <div class="container">
+        <div class="dash-header">
+            <h1>Manage <span class="gradient-text">Agencies</span></h1>
+            <div class="dash-nav">
+                <a href="{% url 'management:dashboard' %}" class="dash-nav-item">Overview</a>
+                <a href="{% url 'management:agencies' %}" class="dash-nav-item active">Agencies</a>
+                <a href="{% url 'management:tours' %}" class="dash-nav-item">Tours</a>
+                <a href="{% url 'management:users' %}" class="dash-nav-item">Users</a>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Agency</th>
+                        <th>Owner</th>
+                        <th>Email</th>
+                        <th>Tours</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for agency in agencies %}
+                    <tr>
+                        <td><strong>{{ agency.name }}</strong></td>
+                        <td>{{ agency.user.username }}</td>
+                        <td>{{ agency.email }}</td>
+                        <td>{{ agency.tour_count }}</td>
+                        <td>
+                            {% if agency.is_verified %}
+                            <span class="status-badge status-confirmed">Verified</span>
+                            {% else %}
+                            <span class="status-badge status-pending">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ agency.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'management:verify_agency' agency.pk %}"
+                                class="action-btn {% if agency.is_verified %}delete{% else %}confirm{% endif %}">
+                                {% if agency.is_verified %}Revoke{% else %}Verify{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-row">No agencies registered.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,494 @@
+/* ============================================
+   Travelin - Tours Pages Styles (tours.css)
+   ============================================ */
+
+/* ===== Tours Page Layout ===== */
+.tours-page {
+    padding: 7rem 2rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.tours-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.tours-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.sort-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sort-bar label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.sort-bar select,
+#sort-select {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    color: #000000;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    cursor: pointer;
+}
+
+/* Tours layout with sidebar */
+.tours-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+/* ===== Filter Sidebar ===== */
+.filter-sidebar {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    position: sticky;
+    top: 5rem;
+}
+
+.filter-sidebar h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.filter-group {
+    margin-bottom: 1.2rem;
+}
+
+.filter-group h4 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.filter-select,
+.filter-input {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-sm);
+    color: #000000;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+.filter-select:focus,
+.filter-input:focus {
+    border-color: var(--primary-light);
+}
+
+.price-range {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.price-range span {
+    color: var(--text-muted);
+}
+
+/* ===== Tour Detail Page ===== */
+.tour-detail-page {
+    padding: 7rem 0 3rem;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+}
+
+.breadcrumb a {
+    color: var(--primary-light);
+    transition: color 0.3s;
+}
+
+.breadcrumb a:hover {
+    color: var(--accent);
+}
+
+.detail-layout {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 2rem;
+    align-items: start;
+}
+
+.detail-image {
+    width: 100%;
+    height: 400px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.detail-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.detail-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    background: #FDEC60;
+}
+
+.detail-badges {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.detail-main h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+}
+
+.detail-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.meta-item {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    text-align: center;
+}
+
+.meta-label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 0.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.meta-value {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.detail-description {
+    margin-bottom: 2rem;
+}
+
+.detail-description h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.detail-description p {
+    color: var(--text-muted);
+    line-height: 1.8;
+}
+
+/* ===== Booking Sidebar ===== */
+.booking-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    position: sticky;
+    top: 5rem;
+}
+
+.booking-price {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.price-big {
+    display: block;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--primary-light);
+}
+
+.price-note {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+}
+
+.booking-details {
+    margin-top: 1rem;
+}
+
+.booking-detail-row {
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.booking-detail-row:last-child {
+    border-bottom: none;
+}
+
+/* Agency sidebar card */
+.agency-sidebar-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+
+.agency-sidebar-card h4 {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.8rem;
+}
+
+.agency-link {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    transition: opacity 0.3s;
+}
+
+.agency-link:hover {
+    opacity: 0.8;
+}
+
+.agency-mini-logo {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: #FDEC60;
+    color: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.agency-link h5 {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* ===== Reviews ===== */
+.reviews-section {
+    margin-top: 2rem;
+}
+
+.reviews-section h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.review-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-sm);
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+}
+
+.review-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.8rem;
+}
+
+.review-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #FDEC60;
+    color: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.review-header h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.review-date {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.review-stars {
+    margin-left: auto;
+    color: var(--accent);
+    font-size: 0.9rem;
+}
+
+.review-card p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+/* ===== Related Tours ===== */
+.related-section {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--glass-border);
+}
+
+.related-section h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+
+/* ===== Empty Tours ===== */
+.empty-tours {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.empty-tours h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.empty-tours p {
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .tours-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-sidebar {
+        position: static;
+    }
+
+    .detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-meta-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .booking-card {
+        position: static;
+    }
+}
+
+/* ===== Horizontal Tour Cards (List View) ===== */
+.tours-page .tours-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.tours-page .tour-card {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+}
+
+.tours-page .tour-card-image {
+    width: 280px;
+    height: auto;
+    min-height: 220px;
+    flex-shrink: 0;
+    margin-bottom: 0;
+    border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.tours-page .tour-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 1.8rem;
+}
+
+.tours-page .tour-footer {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.tours-page .tour-details-row {
+    margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+    .tours-page .tour-card {
+        flex-direction: column;
+    }
+    .tours-page .tour-card-image {
+        width: 100%;
+        height: 200px;
+        border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .tours-page .tour-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.8rem;
+    }
+}

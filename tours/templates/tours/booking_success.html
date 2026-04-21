@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Booking Confirmed — Travelin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/tours.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <div class="success-icon">✅</div>
+        <h1>Booking <span class="gradient-text">Submitted!</span></h1>
+        <p class="success-msg">Your booking for <strong>{{ tour.title }}</strong> has been submitted. The agency will
+            confirm it shortly.</p>
+        <div class="booking-summary">
+            <div class="summary-row">
+                <span>Booking #</span>
+                <span>{{ booking.pk }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Date</span>
+                <span>{{ booking.booking_date|date:"M d, Y" }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Travelers</span>
+                <span>{{ booking.num_travelers }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Total</span>
+                <span class="price-current">${{ booking.total_price }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Status</span>
+                <span class="status-badge status-pending">Pending</span>
+            </div>
+        </div>
+        <a href="{% url 'tours:list' %}" class="btn-primary">Browse More Tours</a>
+    </div>
+</section>
+{% endblock %}

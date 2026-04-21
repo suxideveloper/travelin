@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ tour.title }} — Travelin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/tours.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="tour-detail-page">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="{% url 'tours:list' %}">Tours</a>
+            <span>›</span>
+            <a href="{% url 'tours:list' %}?destination={{ tour.destination.slug }}">{{ tour.destination.name }}</a>
+            <span>›</span>
+            <span>{{ tour.title }}</span>
+        </div>
+
+        <div class="detail-layout">
+            <!-- Main Content -->
+            <div class="detail-main">
+                <div class="detail-image">
+                    {% if tour.image %}
+                    <img src="{{ tour.image.url }}" alt="{{ tour.title }}">
+                    {% else %}
+                    <div class="detail-placeholder">🏔️</div>
+                    {% endif %}
+                    <div class="detail-badges">
+                        {% if tour.is_bestseller %}<span class="badge-bestseller">★ Best seller</span>{% endif %}
+                        {% if tour.has_discount %}<span class="badge-discount">{{ tour.discount_percent }}% OFF</span>{% endif %}
+                    </div>
+                </div>
+
+                <h1>{{ tour.title }}</h1>
+
+                <div class="detail-meta-grid">
+                    <div class="meta-item">
+                        <span class="meta-label">Duration</span>
+                        <span class="meta-value">{{ tour.duration_display }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Type</span>
+                        <span class="meta-value">{{ tour.get_group_type_display }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Season</span>
+                        <span class="meta-value">{{ tour.get_season_display }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Pace Level</span>
+                        <span class="meta-value">{{ tour.get_pace_level_display }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Max Group</span>
+                        <span class="meta-value">{{ tour.max_group_size }} people</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Rating</span>
+                        <span class="meta-value">{% if tour.average_rating %}★ {{ tour.average_rating }} ({{ tour.review_count }}){% else %}No reviews yet{% endif %}</span>
+                    </div>
+                </div>
+
+                <div class="detail-description">
+                    <h2>About This Tour</h2>
+                    <p>{{ tour.description|linebreaks }}</p>
+                </div>
+
+                <!-- Reviews -->
+                <div class="reviews-section">
+                    <h2>Reviews <span class="gradient-text">({{ reviews|length }})</span></h2>
+                    {% for review in reviews %}
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-avatar">{{ review.user.username|first|upper }}</div>
+                            <div>
+                                <h4>{{ review.user.username }}</h4>
+                                <span class="review-date">{{ review.created_at|date:"M d, Y" }}</span>
+                            </div>
+                            <span class="review-stars">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+                        </div>
+                        <p>{{ review.comment }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="empty-state">No reviews yet. Be the first to review!</p>
+                    {% endfor %}
+
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'tours:review' tour.slug %}" class="btn-outline">Write a Review</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="detail-sidebar">
+                <div class="booking-card">
+                    <div class="booking-price">
+                        {% if tour.original_price %}
+                        <span class="price-original">${{ tour.original_price }}</span>
+                        {% endif %}
+                        <span class="price-big">${{ tour.price }}</span>
+                        <span class="price-note">per person</span>
+                    </div>
+                    <a href="{% url 'tours:book' tour.slug %}" class="btn-primary btn-full">Book This Tour</a>
+                    <div class="booking-details">
+                        <div class="booking-detail-row">
+                            <span>📅 {{ tour.duration_display }}</span>
+                        </div>
+                        <div class="booking-detail-row">
+                            <span>👥 Max {{ tour.max_group_size }} people</span>
+                        </div>
+                        <div class="booking-detail-row">
+                            <span>📍 {{ tour.destination.name }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agency Card -->
+                <div class="agency-sidebar-card">
+                    <h4>Offered by</h4>
+                    <a href="{% url 'agency:detail' tour.agency.slug %}" class="agency-link">
+                        <div class="agency-mini-logo">{{ tour.agency.name|first|upper }}</div>
+                        <div>
+                            <h5>{{ tour.agency.name }}</h5>
+                            {% if tour.agency.is_verified %}
+                            <span class="verified-sm">✓ Verified</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Related Tours -->
+        {% if related_tours %}
+        <div class="related-section">
+            <h2>Related <span class="gradient-text">Tours</span></h2>
+            <div class="tours-grid compact">
+                {% for tour in related_tours %}
+                <a href="{% url 'tours:detail' tour.slug %}" class="tour-card">
+                    <div class="tour-card-image">
+                        {% if tour.image %}
+                        <img src="{{ tour.image.url }}" alt="{{ tour.title }}">
+                        {% else %}
+                        <div class="tour-placeholder">🗺️</div>
+                        {% endif %}
+                        <span class="badge-type">{{ tour.get_group_type_display }}</span>
+                    </div>
+                    <div class="tour-card-body">
+                        <div class="tour-meta">
+                            <span>{{ tour.duration_display }}</span>
+                        </div>
+                        <h3>{{ tour.title }}</h3>
+                        <div class="tour-price-row">
+                            <span class="price-current">${{ tour.price }}</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

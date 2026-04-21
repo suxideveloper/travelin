@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Management Dashboard — Travelin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/management.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+    <div class="container">
+        <div class="dash-header">
+            <h1>Platform <span class="gradient-text">Management</span></h1>
+            <div class="dash-nav">
+                <a href="{% url 'management:dashboard' %}" class="dash-nav-item active">Overview</a>
+                <a href="{% url 'management:agencies' %}" class="dash-nav-item">Agencies</a>
+                <a href="{% url 'management:tours' %}" class="dash-nav-item">Tours</a>
+                <a href="{% url 'management:users' %}" class="dash-nav-item">Users</a>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid-lg">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-number">{{ stats.total_users }}</div>
+                <div class="stat-label">Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏢</div>
+                <div class="stat-number">{{ stats.total_agencies }}</div>
+                <div class="stat-label">Agencies</div>
+            </div>
+            <div class="stat-card accent">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-number">{{ stats.pending_agencies }}</div>
+                <div class="stat-label">Pending Approval</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🗺️</div>
+                <div class="stat-number">{{ stats.total_tours }}</div>
+                <div class="stat-label">Tours</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-number">{{ stats.total_bookings }}</div>
+                <div class="stat-label">Bookings</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-icon">💰</div>
+                <div class="stat-number">${{ stats.total_revenue }}</div>
+                <div class="stat-label">Revenue</div>
+            </div>
+        </div>
+
+        <!-- Recent Agencies -->
+        <div class="dash-section">
+            <div class="dash-section-header">
+                <h2>Recent Agencies</h2>
+                <a href="{% url 'management:agencies' %}" class="btn-outline btn-sm">View All</a>
+            </div>
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Agency</th>
+                            <th>Owner</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for agency in recent_agencies %}
+                        <tr>
+                            <td><strong>{{ agency.name }}</strong></td>
+                            <td>{{ agency.user.username }}</td>
+                            <td>
+                                {% if agency.is_verified %}
+                                <span class="status-badge status-confirmed">Verified</span>
+                                {% else %}
+                                <span class="status-badge status-pending">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ agency.created_at|date:"M d" }}</td>
+                            <td>
+                                <a href="{% url 'management:verify_agency' agency.pk %}"
+                                    class="action-btn {% if agency.is_verified %}delete{% else %}confirm{% endif %}">
+                                    {% if agency.is_verified %}Revoke{% else %}Verify{% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="dash-section">
+            <div class="dash-section-header">
+                <h2>Recent Bookings</h2>
+            </div>
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>User</th>
+                            <th>Tour</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td>{{ booking.pk }}</td>
+                            <td>{{ booking.user.username }}</td>
+                            <td>{{ booking.tour.title|truncatewords:4 }}</td>
+                            <td><span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                            <td>${{ booking.total_price }}</td>
+                            <td>{{ booking.created_at|date:"M d" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="empty-row">No bookings yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ agency.name }} — Travelin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'agency/css/agency.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="agency-profile-hero">
+    {% if agency.cover_image %}
+    <img src="{{ agency.cover_image.url }}" alt="{{ agency.name }}" class="cover-img">
+    {% endif %}
+    <div class="agency-profile-overlay">
+        <div class="container">
+            <div class="agency-profile-info">
+                <div class="agency-profile-logo">
+                    {% if agency.logo %}
+                    <img src="{{ agency.logo.url }}" alt="{{ agency.name }}">
+                    {% else %}
+                    <span>{{ agency.name|first|upper }}</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <h1>{{ agency.name }} {% if agency.is_verified %}<span class="verified-badge">✓ Verified</span>{% endif %}</h1>
+                    <p>{{ agency.description|truncatewords:30 }}</p>
+                    <div class="agency-contact">
+                        {% if agency.phone %}<span>📞 {{ agency.phone }}</span>{% endif %}
+                        {% if agency.email %}<span>✉️ {{ agency.email }}</span>{% endif %}
+                        {% if agency.address %}<span>📍 {{ agency.address }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Tours by <span class="gradient-text">{{ agency.name }}</span></h2>
+        <p class="section-subtitle">{{ tours.count }} tour{{ tours.count|pluralize }} available</p>
+        <div class="tours-grid">
+            {% for tour in tours %}
+            <a href="{% url 'tours:detail' tour.slug %}" class="tour-card">
+                <div class="tour-card-image">
+                    {% if tour.image %}
+                    <img src="{{ tour.image.url }}" alt="{{ tour.title }}">
+                    {% else %}
+                    <div class="tour-placeholder">🗺️</div>
+                    {% endif %}
+                    {% if tour.is_bestseller %}<span class="badge-bestseller">★ Best seller</span>{% endif %}
+                    {% if tour.has_discount %}<span class="badge-discount">{{ tour.discount_percent }}% OFF</span>{% endif %}
+                    <span class="badge-type">{{ tour.get_group_type_display }}</span>
+                </div>
+                <div class="tour-card-body">
+                    <div class="tour-meta">
+                        <span>{{ tour.duration_display }}</span>
+                        {% if tour.average_rating %}<span class="tour-rating">★ {{ tour.average_rating }}</span>{% endif %}
+                    </div>
+                    <h3>{{ tour.title }}</h3>
+                    <div class="tour-price-row">
+                        {% if tour.original_price %}<span class="price-original">${{ tour.original_price }}</span>{% endif %}
+                        <span class="price-current">${{ tour.price }}</span>
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <p class="empty-state">This agency hasn't added any tours yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} — Travelin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'agency/css/agency.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-header">
+            <h1><span class="gradient-text">{{ title }}</span></h1>
+        </div>
+        <form method="post" enctype="multipart/form-data" class="auth-form" id="tour-form">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <span class="form-error">{{ field.errors.0 }}</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn-primary btn-full">Save Tour</button>
+        </form>
+        <a href="{% url 'agency:dashboard' %}" class="btn-back">← Back to Dashboard</a>
+    </div>
+</section>
+{% endblock %}

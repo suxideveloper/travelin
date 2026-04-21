@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book {{ tour.title }} — Travelin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/tours.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-header">
+            <h1>Book <span class="gradient-text">Tour</span></h1>
+            <p>{{ tour.title }}</p>
+        </div>
+        <div class="booking-summary">
+            <div class="summary-row">
+                <span>Tour</span>
+                <span>{{ tour.title }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Price per person</span>
+                <span class="price-current">${{ tour.price }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Duration</span>
+                <span>{{ tour.duration_display }}</span>
+            </div>
+        </div>
+        <form method="post" class="auth-form" id="booking-form">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <span class="form-error">{{ field.errors.0 }}</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn-primary btn-full">Confirm Booking</button>
+        </form>
+        <a href="{% url 'tours:detail' tour.slug %}" class="btn-back">← Back to tour</a>
+    </div>
+</section>
+{% endblock %}

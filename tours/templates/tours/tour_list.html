@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Browse Tours — Travelin{% endblock %}
+{% block nav_tours %}active{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/tours.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<section class="tours-page">
+    <div class="tours-header">
+        <h1><span class="gradient-text">{{ total_tours }}</span> tours available</h1>
+        <div class="sort-bar">
+            <label>Sort by:</label>
+            <select onchange="window.location.href=this.value" id="sort-select">
+                <option value="?sort=popular{% if current_q %}&q={{ current_q }}{% endif %}" {% if current_sort == 'popular' %}selected{% endif %}>Popularity</option>
+                <option value="?sort=price_low{% if current_q %}&q={{ current_q }}{% endif %}" {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                <option value="?sort=price_high{% if current_q %}&q={{ current_q }}{% endif %}" {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                <option value="?sort=rating{% if current_q %}&q={{ current_q }}{% endif %}" {% if current_sort == 'rating' %}selected{% endif %}>Rating</option>
+                <option value="?sort=newest{% if current_q %}&q={{ current_q }}{% endif %}" {% if current_sort == 'newest' %}selected{% endif %}>Newest</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="hero-slider-wrapper">
+        <div class="hero-slider" id="destinationSlider">
+            <div class="hero-slider-indicators">
+                {% if current_dest %}
+                    {% for tour in tours|slice:":5" %}
+                    <button type="button" class="indicator {% if forloop.first %}active{% endif %}" onclick="goToSlide({{ forloop.counter0 }})"></button>
+                    {% endfor %}
+                {% else %}
+                    {% for dest in destinations %}
+                    <button type="button" class="indicator {% if forloop.first %}active{% endif %}" onclick="goToSlide({{ forloop.counter0 }})"></button>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            <div class="hero-slider-track" id="sliderTrack">
+                {% if current_dest %}
+                    {% for tour in tours|slice:":5" %}
+                    <div class="hero-slide">
+                        {% if tour.image %}
+                        <img src="{{ tour.image.url }}" alt="{{ tour.title }}">
+                        {% else %}
+                        <div class="hero-slide-placeholder">🗺️</div>
+                        {% endif %}
+                        <div class="hero-slide-overlay">
+                            <h2>{{ tour.title }}</h2>
+                            <p>{{ tour.duration_display }} | From ${{ tour.price }}</p>
+                            <a href="{% url 'tours:detail' tour.slug %}" class="btn-primary" style="border: none;">View Tour</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    {% for dest in destinations %}
+                    <div class="hero-slide">
+                        {% if dest.image %}
+                        <img src="{{ dest.image.url }}" alt="{{ dest.name }}">
+                        {% else %}
+                        <div class="hero-slide-placeholder">🏞️</div>
+                        {% endif %}
+                        <div class="hero-slide-overlay">
+                            <h2>{{ dest.name }}</h2>
+                            <p>{{ dest.tours.count }} Tours Available</p>
+                            <a href="{% url 'tours:list' %}?destination={{ dest.slug }}" class="btn-primary" style="border: none;">Explore {{ dest.name }}</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            <button class="slider-control prev" onclick="moveSlide(-1)">&#10094;</button>
+            <button class="slider-control next" onclick="moveSlide(1)">&#10095;</button>
+        </div>
+    </div>
+
+    <div class="tours-layout">
+        <!-- Filter Sidebar -->
+        <aside class="filter-sidebar">
+            <h3>Filter by</h3>
+            <form method="get" action="{% url 'tours:list' %}" id="filter-form">
+                {% if current_q %}<input type="hidden" name="q" value="{{ current_q }}">{% endif %}
+                <input type="hidden" name="sort" value="{{ current_sort }}">
+
+                <div class="filter-group">
+                    <h4>Destination</h4>
+                    <select name="destination" class="filter-select">
+                        <option value="">All Destinations</option>
+                        {% for dest in destinations %}
+                        <option value="{{ dest.slug }}" {% if current_dest == dest.slug %}selected{% endif %}>{{ dest.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Tour Type</h4>
+                    <select name="group_type" class="filter-select">
+                        <option value="">All Types</option>
+                        {% for value, label in group_type_choices %}
+                        <option value="{{ value }}" {% if current_group_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Max Duration (days)</h4>
+                    <input type="number" name="duration" class="filter-input" placeholder="e.g. 7"
+                        value="{{ current_duration }}">
+                </div>
+
+                <div class="filter-group">
+                    <h4>Price Range</h4>
+                    <div class="price-range">
+                        <input type="number" name="price_min" class="filter-input" placeholder="Min"
+                            value="{{ current_price_min }}">
+                        <span>—</span>
+                        <input type="number" name="price_max" class="filter-input" placeholder="Max"
+                            value="{{ current_price_max }}">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary btn-full">Apply Filters</button>
+                <a href="{% url 'tours:list' %}" class="btn-clear">Clear filters</a>
+            </form>
+        </aside>
+
+        <!-- Tour Grid -->
+        <div class="tours-grid">
+            {% for tour in tours %}
+            <a href="{% url 'tours:detail' tour.slug %}" class="tour-card" id="tour-{{ tour.pk }}">
+                <div class="tour-card-image">
+                    {% if tour.image %}
+                    <img src="{{ tour.image.url }}" alt="{{ tour.title }}">
+                    {% else %}
+                    <div class="tour-placeholder">🗺️</div>
+                    {% endif %}
+                    {% if tour.is_bestseller %}
+                    <span class="badge-bestseller">★ Best seller</span>
+                    {% endif %}
+                    {% if tour.has_discount %}
+                    <span class="badge-discount">{{ tour.discount_percent }}% OFF</span>
+                    {% endif %}
+                    <span class="badge-dest">{{ tour.destination.name }}</span>
+                    <span class="badge-type">{{ tour.get_group_type_display }}</span>
+                </div>
+                <div class="tour-card-body">
+                    <div class="tour-meta">
+                        <span>{{ tour.duration_display }}</span>
+                        {% if tour.average_rating %}
+                        <span class="tour-rating">★★★★★ {{ tour.average_rating }}</span>
+                        {% endif %}
+                    </div>
+                    <p class="tour-season">{{ tour.get_season_display }}</p>
+                    <h3>{{ tour.title }}</h3>
+                    <p class="tour-agency">{{ tour.agency.name }}</p>
+                    <div class="tour-footer">
+                        <div class="tour-details-row">
+                            <span>Pace Level: {{ tour.get_pace_level_display }}</span>
+                        </div>
+                        <div class="tour-price-row">
+                            <span class="price-label">Price p.p. from</span>
+                            {% if tour.original_price %}
+                            <span class="price-original">${{ tour.original_price }}</span>
+                            {% endif %}
+                            <span class="price-current">${{ tour.price }}</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div class="empty-tours">
+                <h3>No tours found</h3>
+                <p>Try adjusting your filters or search terms.</p>
+                <a href="{% url 'tours:list' %}" class="btn-outline">Clear filters</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentSlide = 0;
+    const track = document.getElementById('sliderTrack');
+    const slides = document.querySelectorAll('.hero-slide');
+    const indicators = document.querySelectorAll('.hero-slider-indicators .indicator');
+    let slideInterval;
+    
+    if (slides.length > 0) {
+        // Auto slide
+        slideInterval = setInterval(() => moveSlide(1), 5000);
+    }
+
+    function updateIndicators() {
+        indicators.forEach((ind, index) => {
+            if (index === currentSlide) {
+                ind.classList.add('active');
+            } else {
+                ind.classList.remove('active');
+            }
+        });
+    }
+
+    function goToSlide(index) {
+        if (!slides.length) return;
+        currentSlide = index;
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+        updateIndicators();
+        
+        clearInterval(slideInterval);
+        slideInterval = setInterval(() => moveSlide(1), 5000);
+    }
+
+    function moveSlide(direction) {
+        if (!slides.length) return;
+        currentSlide = (currentSlide + direction + slides.length) % slides.length;
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+        updateIndicators();
+        
+        clearInterval(slideInterval);
+        slideInterval = setInterval(() => moveSlide(1), 5000);
+    }
+</script>
+{% endblock %}

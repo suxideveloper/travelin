@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Travelin - Discover Local Travel{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-text">
+            <span class="hero-badge">🌍 Local Tourism Platform</span>
+            <h1 class="hero-title">
+                Discover Local
+                <span class="gradient-text">Adventures</span>
+            </h1>
+            <p class="hero-description">
+                Connect with trusted local travel agencies. Browse curated tour packages,
+                compare prices, and book your next unforgettable journey — all in one place.
+            </p>
+            <div class="hero-buttons">
+                <a href="{% url 'tours:list' %}" class="btn-primary">Explore Tours</a>
+                <a href="{% url 'agency:index' %}" class="btn-outline">Browse Agencies</a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <h3>{{ top_tours|length }}+</h3>
+                    <p>Tour Packages</p>
+                </div>
+                <div class="stat-item">
+                    <h3>{{ featured_agencies|length }}+</h3>
+                    <p>Local Agencies</p>
+                </div>
+                <div class="stat-item">
+                    <h3>4.9★</h3>
+                    <p>Avg Rating</p>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="hero-card">
+                <span class="floating-badge">🔥 Trending</span>
+                <div class="hero-card-content">
+                    <h3>Explore Uzbekistan</h3>
+                    <p>The Heart of the Silk Road</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Destination Carousel (3 per slide) -->
+{% if all_destinations %}
+<section class="section section-tight">
+    <div class="container">
+        <h2 class="section-title">Popular <span class="gradient-text">Destinations</span></h2>
+        <p class="section-subtitle">Explore the most beautiful places in Uzbekistan</p>
+        <div class="dest-slider" id="destSlider">
+            <div class="dest-slider-track" id="destSliderTrack">
+                {% for dest in all_destinations %}
+                <div class="dest-slide-card">
+                    <div class="dest-slide-img">
+                        {% if dest.image %}
+                        <img src="{{ dest.image.url }}" alt="{{ dest.name }}">
+                        {% else %}
+                        <div class="dest-slide-placeholder">🏞️</div>
+                        {% endif %}
+                        <div class="dest-slide-overlay"></div>
+                        <div class="dest-slide-info">
+                            <h3>{{ dest.name }}</h3>
+                            <p>{{ dest.tours.count }} Tours Available</p>
+                            <a href="{% url 'tours:list' %}?destination={{ dest.slug }}" class="dest-slide-btn">Explore {{ dest.name }}</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Controls -->
+            <button class="dest-slider-control dest-slider-prev" id="destSliderPrev" aria-label="Previous">
+                <span>&#10094;</span>
+            </button>
+            <button class="dest-slider-control dest-slider-next" id="destSliderNext" aria-label="Next">
+                <span>&#10095;</span>
+            </button>
+
+            <!-- Indicators -->
+            <div class="dest-slider-indicators" id="destSliderIndicators">
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Search Bar -->
+<section class="search-section">
+    <div class="container">
+        <form class="search-bar" action="{% url 'tours:list' %}" method="get">
+            <div class="search-input-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text" name="q" placeholder="Search tours, destinations, agencies..." class="search-input">
+            </div>
+            <button type="submit" class="btn-primary search-btn">Search</button>
+        </form>
+    </div>
+</section>
+
+<!-- Featured Destinations -->
+{% if featured_destinations %}
+<section class="section" id="destinations">
+    <div class="container">
+        <h2 class="section-title">Where to <span class="gradient-text">Go?</span></h2>
+        <p class="section-subtitle">Adventure starts here. Take your pick.</p>
+        <div class="destinations-grid">
+            {% for dest in featured_destinations %}
+            <a href="{% url 'tours:list' %}?destination={{ dest.slug }}" class="dest-card">
+                <div class="dest-card-image">
+                    {% if dest.image %}
+                    <img src="{{ dest.image.url }}" alt="{{ dest.name }}">
+                    {% else %}
+                    <div class="placeholder-dest">🏞️</div>
+                    {% endif %}
+                </div>
+                <h3 class="dest-card-name">{{ dest.name }}</h3>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Top Tour Packages -->
+{% if top_tours %}
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Popular <span class="gradient-text">Tours</span></h2>
+        <p class="section-subtitle">Top-rated experiences from trusted local agencies</p>
+        <div class="tours-grid">
+            {% for tour in top_tours %}
+            <a href="{% url 'tours:detail' tour.slug %}" class="tour-card" id="tour-card-{{ tour.pk }}">
+                <div class="tour-card-image">
+                    {% if tour.image %}
+                    <img src="{{ tour.image.url }}" alt="{{ tour.title }}">
+                    {% else %}
+                    <div class="tour-placeholder">🗺️</div>
+                    {% endif %}
+                    {% if tour.is_bestseller %}
+                    <span class="badge-bestseller">★ Best seller</span>
+                    {% endif %}
+                    {% if tour.has_discount %}
+                    <span class="badge-discount">{{ tour.discount_percent }}% OFF</span>
+                    {% endif %}
+                    <span class="badge-dest">{{ tour.destination.name }}</span>
+                    <span class="badge-type">{{ tour.get_group_type_display }}</span>
+                </div>
+                <div class="tour-card-body">
+                    <div class="tour-meta">
+                        <span>{{ tour.duration_display }}</span>
+                        {% if tour.average_rating %}
+                        <span class="tour-rating">★ {{ tour.average_rating }}</span>
+                        {% endif %}
+                    </div>
+                    <h3>{{ tour.title }}</h3>
+                    <p class="tour-agency">{{ tour.agency.name }}</p>
+                    <div class="tour-price-row">
+                        {% if tour.original_price %}
+                        <span class="price-original">${{ tour.original_price }}</span>
+                        {% endif %}
+                        <span class="price-current">${{ tour.price }}</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <div class="section-cta">
+            <a href="{% url 'tours:list' %}" class="btn-outline">View All Tours →</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Agencies -->
+{% if featured_agencies %}
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Trusted <span class="gradient-text">Agencies</span></h2>
+        <p class="section-subtitle">Verified local travel experts ready to help you</p>
+        <div class="agencies-grid">
+            {% for agency in featured_agencies %}
+            <a href="{% url 'agency:detail' agency.slug %}" class="agency-card" id="agency-card-{{ agency.pk }}">
+                <div class="agency-logo">
+                    {% if agency.logo %}
+                    <img src="{{ agency.logo.url }}" alt="{{ agency.name }}">
+                    {% else %}
+                    <span>{{ agency.name|first|upper }}</span>
+                    {% endif %}
+                </div>
+                <h3>{{ agency.name }}</h3>
+                {% if agency.is_verified %}
+                <span class="verified-badge">✓ Verified</span>
+                {% endif %}
+                <p>{{ agency.tour_count }} tours available</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features / Why Choose Us -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Why Choose <span class="gradient-text">Travelin</span></h2>
+        <p class="section-subtitle">We connect you with the best local travel experiences</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🏢</div>
+                <h3>Verified Agencies</h3>
+                <p>Every agency is vetted and verified — so you can book with confidence and peace of mind.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌍</div>
+                <h3>Local Expertise</h3>
+                <p>Our agencies know the hidden gems, best routes, and local secrets that big platforms miss.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Best Prices</h3>
+                <p>Compare prices across multiple agencies. No middleman fees — deal directly with locals.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⭐</div>
+                <h3>Real Reviews</h3>
+                <p>Read honest reviews from real travelers. Make informed decisions for your next adventure.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section" id="cta">
+    <div class="cta-box">
+        <h2>Are You a Travel Agency?</h2>
+        <p>Join Travelin and showcase your tours to thousands of travelers. Get verified and grow your business.</p>
+        <a href="{% url 'accounts:register_agency' %}" class="btn-accent">Register Your Agency →</a>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+{% if all_destinations %}
+<script>
+    (function() {
+        const track = document.getElementById('destSliderTrack');
+        const cards = track.querySelectorAll('.dest-slide-card');
+        const prevBtn = document.getElementById('destSliderPrev');
+        const nextBtn = document.getElementById('destSliderNext');
+        const indicatorsWrap = document.getElementById('destSliderIndicators');
+        const perPage = 1;
+        const totalPages = cards.length;
+        let currentPage = 0;
+        let autoPlay;
+
+        // Build indicators
+        for (let i = 0; i < totalPages; i++) {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'dest-slider-dot' + (i === 0 ? ' active' : '');
+            dot.setAttribute('data-page', i);
+            dot.addEventListener('click', function() {
+                goToPage(parseInt(this.getAttribute('data-page')));
+                resetAutoPlay();
+            });
+            indicatorsWrap.appendChild(dot);
+        }
+
+        function goToPage(page) {
+            currentPage = ((page % totalPages) + totalPages) % totalPages;
+            const offset = currentPage * (100 / totalPages);
+            track.style.transform = 'translateX(-' + offset + '%)';
+            // Update indicators
+            indicatorsWrap.querySelectorAll('.dest-slider-dot').forEach(function(d, i) {
+                d.classList.toggle('active', i === currentPage);
+            });
+        }
+
+        // Set track width: each card takes full container width
+        track.style.width = (totalPages * 100) + '%';
+        cards.forEach(function(card) {
+            card.style.width = (100 / totalPages) + '%';
+        });
+
+        function nextPage() { goToPage(currentPage + 1); }
+        function prevPage() { goToPage(currentPage - 1); }
+
+        function resetAutoPlay() {
+            clearInterval(autoPlay);
+            autoPlay = setInterval(nextPage, 5000);
+        }
+
+        prevBtn.addEventListener('click', function() { prevPage(); resetAutoPlay(); });
+        nextBtn.addEventListener('click', function() { nextPage(); resetAutoPlay(); });
+
+        autoPlay = setInterval(nextPage, 5000);
+    })();
+</script>
+{% endif %}
+{% endblock %}

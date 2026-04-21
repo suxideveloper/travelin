@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Agency Dashboard — Travelin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'agency/css/agency.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+    <div class="container">
+        <div class="dash-header">
+            <div>
+                <h1>Agency <span class="gradient-text">Dashboard</span></h1>
+                <p>Welcome back, {{ agency.name }}
+                    {% if agency.is_verified %}<span class="verified-badge">✓ Verified</span>{% else %}<span
+                        class="pending-badge">⏳ Pending Verification</span>{% endif %}
+                </p>
+            </div>
+            <a href="{% url 'agency:add_tour' %}" class="btn-primary">+ Add New Tour</a>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_tours }}</div>
+                <div class="stat-label">Total Tours</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.active_tours }}</div>
+                <div class="stat-label">Active Tours</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_bookings }}</div>
+                <div class="stat-label">Total Bookings</div>
+            </div>
+            <div class="stat-card accent">
+                <div class="stat-number">{{ stats.pending_bookings }}</div>
+                <div class="stat-label">Pending Bookings</div>
+            </div>
+        </div>
+
+        <!-- Recent Tours -->
+        <div class="dash-section">
+            <div class="dash-section-header">
+                <h2>My Tours</h2>
+                <a href="{% url 'agency:add_tour' %}" class="btn-outline btn-sm">+ Add Tour</a>
+            </div>
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Tour</th>
+                            <th>Price</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tour in tours %}
+                        <tr>
+                            <td><strong>{{ tour.title }}</strong></td>
+                            <td>${{ tour.price }}</td>
+                            <td>{{ tour.get_group_type_display }}</td>
+                            <td>
+                                {% if tour.is_active %}
+                                <span class="status-badge status-confirmed">Active</span>
+                                {% else %}
+                                <span class="status-badge status-cancelled">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="actions">
+                                <a href="{% url 'agency:edit_tour' tour.pk %}" class="action-btn edit">Edit</a>
+                                <a href="{% url 'agency:delete_tour' tour.pk %}" class="action-btn delete">Delete</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="empty-row">No tours yet. Add your first tour!</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="dash-section">
+            <div class="dash-section-header">
+                <h2>Recent Bookings</h2>
+                <a href="{% url 'agency:bookings' %}" class="btn-outline btn-sm">View All</a>
+            </div>
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Traveler</th>
+                            <th>Tour</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.pk }}</td>
+                            <td>{{ booking.user.username }}</td>
+                            <td>{{ booking.tour.title|truncatewords:5 }}</td>
+                            <td>{{ booking.booking_date|date:"M d" }}</td>
+                            <td><span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                            <td>${{ booking.total_price }}</td>
+                            <td class="actions">
+                                {% if booking.status == 'pending' %}
+                                <a href="{% url 'agency:update_booking' booking.pk 'confirmed' %}"
+                                    class="action-btn confirm">Confirm</a>
+                                <a href="{% url 'agency:update_booking' booking.pk 'cancelled' %}"
+                                    class="action-btn delete">Cancel</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="empty-row">No bookings yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

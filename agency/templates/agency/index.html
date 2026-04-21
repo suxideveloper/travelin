@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Travel Agencies — Travelin{% endblock %}
+{% block nav_agency %}active{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'agency/css/agency.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="agency-hero">
+    <h1>Local Travel <span class="gradient-text">Agencies</span></h1>
+    <p>Discover verified travel agencies ready to plan your perfect trip</p>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="agencies-listing">
+            {% for agency in agencies %}
+            <a href="{% url 'agency:detail' agency.slug %}" class="agency-list-card" id="agency-{{ agency.pk }}">
+                <div class="agency-list-logo">
+                    {% if agency.logo %}
+                    <img src="{{ agency.logo.url }}" alt="{{ agency.name }}">
+                    {% else %}
+                    <span>{{ agency.name|first|upper }}</span>
+                    {% endif %}
+                </div>
+                <div class="agency-list-info">
+                    <h3>
+                        {{ agency.name }}
+                        {% if agency.is_verified %}<span class="verified-badge">✓ Verified</span>{% endif %}
+                    </h3>
+                    <p>{{ agency.description|truncatewords:30 }}</p>
+                    <div class="agency-list-meta">
+                        <span>📍 {{ agency.address|default:"Location not specified" }}</span>
+                        <span>🗺️ {{ agency.tour_count }} tours</span>
+                        {% if agency.average_rating %}
+                        <span>⭐ {{ agency.average_rating }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div class="empty-state-lg">
+                <h3>No agencies yet</h3>
+                <p>Be the first travel agency to join our platform!</p>
+                <a href="{% url 'accounts:register_agency' %}" class="btn-primary">Register Agency</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
